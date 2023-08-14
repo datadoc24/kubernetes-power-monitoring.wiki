@@ -56,17 +56,30 @@ In your web browser, check that you can now reach http://localhost:9090/ (Promet
 
 Assuming that you were able to access the web UI of your reflashed Sonoff switches, you'll know their IP addresses. Verify that your Kubernetes pods can access the UI, as well.
 
-`kubectl run nginx --image=nginx
-kubectl exec -it nginx -- bash
-curl http://192.168.0.28/sensor/powerplug13
-{"id":"sensor-powerplug13","value":18.37487,"state":"18.4 W"}root@nginx:/# 
-root@nginx:/#`
+`kubectl run nginx --image=nginx`
+`kubectl exec -it nginx -- bash`
+`curl http://192.168.0.28/sensor/powerplug13`
+`{"id":"sensor-powerplug13","value":18.37487,"state":"18.4 W"}root@nginx:/#`
+`root@nginx:/#`
 
 ![sonoff-network-test-from-pod](https://github.com/datadoc24/kubernetes-power-monitoring/assets/22282414/18b401f4-38fc-4293-ad5c-1d27ce25bf4b)
 
 ## Deploy the JSON exporter
 
 The JSON exporter will scrape the power plug sensor on demand and return the results in a Prometheus-compatible format
+Save the contents of esphome-power-exporter-deploy.yaml (in this repo) locally, then apply them:
+`kubectl apply -f esphome-power-exporter-deploy.yaml`
+
+This should tell you that the deployment and service have been created. Run watch kubectl -n monitoring get po to check that the esphome-power-exporter pod has come to running state
+
+At this point, your K8S cluster has a service which will scrape specified sensors and return their metrics in prometheus compatible format on demand.
+
+## Configure Prometheus to scrape the exporter
+
+We need to configure Prometheus to know about the new exporter and scrape its metrics at some predetermined interval. There are various ways of doing that, but we will hard-wire the config into the ‘additional scrape config’ secret, then configure Prometheus to use that secret.
+
+Create a YAML file with these contents:
+
 
 
 
