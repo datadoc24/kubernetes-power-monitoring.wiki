@@ -58,7 +58,7 @@ Assuming that you were able to access the web UI of your reflashed Sonoff switch
 
 `kubectl run nginx --image=nginx
 kubectl exec -it nginx -- bash
-# curl http://192.168.0.28/sensor/powerplug13
+curl http://192.168.0.28/sensor/powerplug13
 {"id":"sensor-powerplug13","value":18.37487,"state":"18.4 W"}root@nginx:/# 
 root@nginx:/#`
 
